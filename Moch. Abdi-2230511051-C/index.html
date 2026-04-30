@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saya Suka Belajar!</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.8s ease-out forwards; }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+        
+        .emoji-drop {
+            position: fixed;
+            top: -10vh;
+            z-index: 0; 
+            pointer-events: auto; 
+            cursor: pointer;
+            user-select: none;
+            animation: fall linear forwards;
+            transition: transform 0.1s;
+        }
+
+        .emoji-drop:active { transform: scale(0.8); }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-40px) scale(1.5); opacity: 0; }
+        }
+
+        .point-text {
+            color: #ec4899; 
+            font-weight: 900;
+            font-size: 24px;
+            text-shadow: 2px 2px 0 #fff, -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff;
+            animation: floatUp 0.8s ease-out forwards;
+            pointer-events: none;
+        }
+
+        #cat-img { transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    </style>
+</head>
+<body class="bg-blue-50 min-h-screen flex items-center justify-center font-sans antialiased p-4 overflow-x-hidden relative transition-colors duration-500">
+
+    <!-- Tombol Leaderboard di Kiri Atas -->
+    <button onclick="openLeaderboard()" class="fixed top-4 left-4 bg-yellow-400 hover:bg-yellow-500 text-yellow-900 font-bold py-2 px-4 rounded-xl shadow-lg z-50 transition-transform transform hover:scale-105 border-2 border-yellow-300 flex items-center gap-2">
+        🏆 <span class="hidden sm:inline">Leaderboard</span>
+    </button>
+
+    <!-- Container Utama / Card -->
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-fade-in border-t-8 border-blue-400 relative z-10 mt-12 sm:mt-0">
+        
+        <div class="bg-blue-100 p-6 text-center transition-colors duration-500" id="header-bg">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-blue-600 tracking-tight transition-colors duration-500" id="header-text">
+                Saya Suka Belajar!
+            </h1>
+        </div>
+
+        <div class="p-8">
+            <div class="flex justify-center mb-6">
+                <div id="cat-container" class="relative group cursor-pointer">
+                    <!-- Gunakan placeholder image jika file lokal tidak ada -->
+                    <img src="kucing.gif" onerror="this.src='https://api.dicebear.com/7.x/fun-emoji/svg?seed=Felix&backgroundColor=b6e3f4'" alt="Kucing Mengetik" class="w-32 h-32 rounded-full border-4 border-blue-100 shadow-lg object-cover group-hover:scale-105" id="cat-img">
+                    
+                    <div class="absolute top-2 -right-28 bg-white px-4 py-2 rounded-2xl rounded-bl-sm shadow-md border-2 border-blue-200 text-blue-600 font-bold opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 pointer-events-none z-20" id="cat-chat">
+                        Meowww! 🐾
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-5 text-gray-800 text-lg">
+                <div class="bg-blue-50/50 p-4 rounded-xl border border-blue-100 transition-all hover:bg-blue-50 cursor-pointer active:scale-95" id="card-1">
+                    <p class="text-sm text-blue-500 font-semibold mb-1 uppercase tracking-wider transition-colors" id="label-1">Nama</p>
+                    <p class="font-bold text-gray-900 transition-colors" id="value-1">Moch. Abdi Hafidz fadilah</p>
+                </div>
+                <div class="bg-blue-50/50 p-4 rounded-xl border border-blue-100 transition-all hover:bg-blue-50 cursor-pointer active:scale-95" id="card-2">
+                    <p class="text-sm text-blue-500 font-semibold mb-1 uppercase tracking-wider transition-colors" id="label-2">NIM</p>
+                    <p class="font-bold text-gray-900 transition-colors" id="value-2">2230511051</p>
+                </div>
+                <div class="bg-blue-50/50 p-4 rounded-xl border border-blue-100 transition-all hover:bg-blue-50 cursor-pointer active:scale-95" id="card-3">
+                    <p class="text-sm text-blue-500 font-semibold mb-1 uppercase tracking-wider transition-colors" id="label-3">Program Studi</p>
+                    <p class="font-bold text-gray-900 transition-colors" id="value-3">Teknik Informatika</p>
+                </div>
+            </div>
+            
+            <p class="text-center text-xs text-gray-400 mt-6 animate-pulse">*Klik emot yang jatuh! Kumpulkan skor dalam 30 detik!</p>
+        </div>
+    </div>
+
+    <!-- UI Score Bar & Timer -->
+    <div class="fixed top-4 right-4 bg-white/90 backdrop-blur-sm p-4 rounded-2xl shadow-lg z-50 border-2 border-blue-200 transition-all transform hover:scale-105" id="score-container">
+        <div class="text-sm font-bold text-gray-700 mb-2 flex justify-between gap-4">
+            <span>Waktu: <span id="timer-text" class="text-red-500">30</span>s</span>
+            <span class="text-blue-600">Skor: <span id="score-text">0</span></span>
+        </div>
+        <div class="w-48 h-4 bg-gray-200 rounded-full overflow-hidden shadow-inner">
+            <div id="score-bar" class="h-full bg-gradient-to-r from-blue-400 to-pink-400 transition-all duration-300 ease-out" style="width: 0%;"></div>
+        </div>
+    </div>
+
+    <!-- UI Popup Game Over (Gabut) -->
+    <div id="gabut-popup" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden flex items-center justify-center opacity-0 transition-opacity duration-300">
+        <div class="bg-white p-8 rounded-3xl shadow-2xl text-center max-w-sm mx-4 transform scale-90 transition-transform duration-300" id="gabut-modal">
+            <div class="text-7xl mb-4 animate-bounce">🤣</div>
+            <h2 class="text-3xl font-extrabold text-gray-800 mb-2">Waktu Habis!</h2>
+            <p class="text-gray-600 mb-4 text-lg">Kamu berhasil dapet <span id="final-score" class="font-bold text-pink-500 text-xl">0</span> poin gabut!</p>
+            
+            <div class="mb-6 text-left">
+                <label class="block text-gray-700 text-sm font-bold mb-2">Masukkan Nama Kamu:</label>
+                <input type="text" id="player-name" maxlength="15" placeholder="Nama (Max 15 huruf)" class="w-full px-4 py-2 border-2 border-gray-300 rounded-xl focus:outline-none focus:border-blue-500 text-center font-bold">
+            </div>
+
+            <div class="space-y-3">
+                <button onclick="submitScore()" id="btn-submit" class="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-bold py-3 px-8 rounded-xl transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1 w-full text-lg">
+                    Simpan & Lihat Leaderboard
+                </button>
+                <button onclick="closePopup()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-8 rounded-xl transition-all w-full">
+                    Main Lagi Aja
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- UI Popup Leaderboard -->
+    <div id="leaderboard-popup" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[110] hidden flex items-center justify-center opacity-0 transition-opacity duration-300">
+        <div class="bg-white p-6 rounded-3xl shadow-2xl w-full max-w-md mx-4 transform scale-90 transition-transform duration-300 flex flex-col max-h-[80vh]" id="leaderboard-modal">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-extrabold text-gray-800 flex items-center gap-2">🏆 Top 10 Gabut</h2>
+                <button onclick="closeLeaderboard()" class="text-gray-400 hover:text-red-500 text-2xl font-bold">&times;</button>
+            </div>
+            
+            <div class="overflow-y-auto pr-2" id="leaderboard-list">
+                <div class="text-center text-gray-500 py-8 animate-pulse">Memuat data...</div>
+                <!-- Data akan di-render di sini oleh JavaScript -->
+            </div>
+
+            <button onclick="closeLeaderboard()" class="mt-6 bg-blue-100 hover:bg-blue-200 text-blue-800 font-bold py-3 px-8 rounded-xl transition-all w-full">
+                Tutup
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- LOGIKA GAME & TIMER ---
+        let currentScore = 0;
+        let isPopupOpen = false;
+        let gameStarted = false;
+        let timeLeft = 30; // Waktu game 30 detik
+        let timerInterval;
+
+        const scoreText = document.getElementById('score-text');
+        const scoreBar = document.getElementById('score-bar');
+        const timerText = document.getElementById('timer-text');
+        
+        const gabutPopup = document.getElementById('gabut-popup');
+        const gabutModal = document.getElementById('gabut-modal');
+        const finalScoreText = document.getElementById('final-score');
+
+        const learningEmojis = ['💡', '📚', '✏️', '🎓', '🧠', '🔬', '💻', '📈'];
+        const lazyEmojis = ['😴', '🎮', '😹', '🍿', '🛌', '🍕', '🎉', '🎵'];
+        let currentEmojis = learningEmojis; 
+        
+        // URL ke API PHP kamu (Pastikan file index.html dan api.php satu folder)
+        const API_URL = 'api.php';
+
+        function createEmoji() {
+            if (isPopupOpen) return;
+
+            const emoji = document.createElement('div');
+            emoji.classList.add('emoji-drop');
+            emoji.innerText = currentEmojis[Math.floor(Math.random() * currentEmojis.length)];
+            emoji.style.left = Math.random() * 90 + 'vw'; 
+            emoji.style.fontSize = (Math.random() * 20 + 20) + 'px'; 
+            
+            const duration = Math.random() * 3 + 2; // Dibuat sedikit lebih cepat jatuhnya
+            emoji.style.animationDuration = duration + 's';
+            
+            const handleEmojiClick = function(e) {
+                e.preventDefault(); 
+                if (this.classList.contains('clicked') || isPopupOpen) return;
+                this.classList.add('clicked');
+                this.style.animationPlayState = 'paused';
+
+                // Mulai timer saat klik pertama
+                if(!gameStarted) startGame();
+
+                const points = Math.floor(Math.random() * 11) + 5;
+                currentScore += points;
+                
+                scoreText.innerText = currentScore;
+                // Bar penuh jika mencapai 500 (hanya visual)
+                let barPercentage = (currentScore / 500) * 100;
+                scoreBar.style.width = (barPercentage > 100 ? 100 : barPercentage) + '%';
+
+                this.innerHTML = `<div class="point-text">+${points}</div>`;
+                
+                setTimeout(() => {
+                    if(document.body.contains(this)) this.remove();
+                }, 800);
+            };
+
+            emoji.addEventListener('mousedown', handleEmojiClick);
+            emoji.addEventListener('touchstart', handleEmojiClick);
+
+            document.body.appendChild(emoji);
+            
+            setTimeout(() => {
+                if(document.body.contains(emoji)) emoji.remove();
+            }, duration * 1000);
+        }
+
+        setInterval(createEmoji, 400);
+
+        function startGame() {
+            gameStarted = true;
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerText.innerText = timeLeft;
+                
+                if(timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    gameOver();
+                }
+            }, 1000);
+        }
+
+        function gameOver() {
+            isPopupOpen = true;
+            finalScoreText.innerText = currentScore;
+            gabutPopup.classList.remove('hidden');
+            setTimeout(() => {
+                gabutPopup.classList.remove('opacity-0');
+                gabutModal.classList.remove('scale-90');
+                gabutModal.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closePopup() {
+            gabutPopup.classList.add('opacity-0');
+            gabutModal.classList.remove('scale-100');
+            gabutModal.classList.add('scale-90');
+            
+            setTimeout(() => {
+                gabutPopup.classList.add('hidden');
+                resetGame();
+            }, 300);
+        }
+
+        function resetGame() {
+            currentScore = 0;
+            timeLeft = 30;
+            gameStarted = false;
+            scoreText.innerText = '0';
+            timerText.innerText = '30';
+            scoreBar.style.width = '0%';
+            isPopupOpen = false;
+            document.getElementById('player-name').value = '';
+        }
+
+        // --- API & LEADERBOARD LOGIC ---
+        
+        async function submitScore() {
+            const nameInput = document.getElementById('player-name').value.trim();
+            const btnSubmit = document.getElementById('btn-submit');
+            
+            if(!nameInput) {
+                alert("Isi nama kamu dulu ya!");
+                return;
+            }
+
+            btnSubmit.innerText = "Menyimpan...";
+            btnSubmit.disabled = true;
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nama: nameInput, skor: currentScore })
+                });
+
+                const result = await response.json();
+                if(result.success) {
+                    closePopup();
+                    openLeaderboard();
+                } else {
+                    alert(result.error || "Gagal menyimpan skor.");
+                }
+            } catch (error) {
+                alert("Gagal terhubung ke server. Pastikan XAMPP nyala.");
+                console.error(error);
+            } finally {
+                btnSubmit.innerText = "Simpan & Lihat Leaderboard";
+                btnSubmit.disabled = false;
+            }
+        }
+
+        async function openLeaderboard() {
+            const popup = document.getElementById('leaderboard-popup');
+            const modal = document.getElementById('leaderboard-modal');
+            const listContainer = document.getElementById('leaderboard-list');
+            
+            popup.classList.remove('hidden');
+            setTimeout(() => {
+                popup.classList.remove('opacity-0');
+                modal.classList.remove('scale-90');
+                modal.classList.add('scale-100');
+            }, 10);
+
+            // Fetch Data dari Database
+            listContainer.innerHTML = '<div class="text-center text-gray-500 py-8 animate-pulse">Mengambil data dari server...</div>';
+            
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                
+                if(data.length === 0) {
+                    listContainer.innerHTML = '<div class="text-center text-gray-500 py-8">Belum ada skor yang tersimpan. Jadilah yang pertama!</div>';
+                    return;
+                }
+
+                let html = '<div class="flex flex-col gap-2">';
+                data.forEach((item, index) => {
+                    let medal = '';
+                    if(index === 0) medal = '🥇';
+                    else if(index === 1) medal = '🥈';
+                    else if(index === 2) medal = '🥉';
+                    else medal = `<span class="text-gray-400 font-bold ml-2">${index + 1}.</span>`;
+
+                    html += `
+                        <div class="flex justify-between items-center bg-gray-50 p-3 rounded-xl border border-gray-100">
+                            <div class="flex items-center gap-3">
+                                <div class="text-xl w-8 text-center">${medal}</div>
+                                <div class="font-bold text-gray-800">${item.nama}</div>
+                            </div>
+                            <div class="font-black text-pink-500 bg-pink-100 px-3 py-1 rounded-lg">
+                                ${item.skor} pt
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                listContainer.innerHTML = html;
+
+            } catch (error) {
+                listContainer.innerHTML = '<div class="text-center text-red-500 py-8">Gagal memuat data. Pastikan XAMPP (Apache & MySQL) menyala.</div>';
+                console.error(error);
+            }
+        }
+
+        function closeLeaderboard() {
+            const popup = document.getElementById('leaderboard-popup');
+            const modal = document.getElementById('leaderboard-modal');
+            
+            popup.classList.add('opacity-0');
+            modal.classList.remove('scale-100');
+            modal.classList.add('scale-90');
+            
+            setTimeout(() => {
+                popup.classList.add('hidden');
+            }, 300);
+        }
+
+
+        // --- EFEK HOVER & KLIK BAWAAN ---
+        const catContainer = document.getElementById('cat-container');
+        const body = document.body;
+        const headerBg = document.getElementById('header-bg');
+        const headerText = document.getElementById('header-text');
+        const catImg = document.getElementById('cat-img');
+        const catChat = document.getElementById('cat-chat');
+        
+        const cards = [document.getElementById('card-1'), document.getElementById('card-2'), document.getElementById('card-3')];
+        const labels = [document.getElementById('label-1'), document.getElementById('label-2'), document.getElementById('label-3')];
+        const values = [document.getElementById('value-1'), document.getElementById('value-2'), document.getElementById('value-3')];
+
+        catContainer.addEventListener('mouseenter', () => {
+            headerText.innerText = "Tapi Boong! 😜";
+            currentEmojis = lazyEmojis;
+            body.classList.replace('bg-blue-50', 'bg-pink-100');
+            headerBg.classList.replace('bg-blue-100', 'bg-pink-200');
+            headerText.classList.replace('text-blue-600', 'text-pink-600');
+            catImg.classList.replace('border-blue-100', 'border-pink-200');
+            catChat.classList.replace('border-blue-200', 'border-pink-300');
+            catChat.classList.replace('text-blue-600', 'text-pink-600');
+            
+            cards.forEach(card => {
+                card.classList.replace('bg-blue-50/50', 'bg-pink-50/50');
+                card.classList.replace('border-blue-100', 'border-pink-100');
+            });
+            labels.forEach(label => label.classList.replace('text-blue-500', 'text-pink-500'));
+        });
+
+        catContainer.addEventListener('mouseleave', () => {
+            headerText.innerText = "Saya Suka Belajar!";
+            currentEmojis = learningEmojis; 
+
+            body.classList.replace('bg-pink-100', 'bg-blue-50');
+            headerBg.classList.replace('bg-pink-200', 'bg-blue-100');
+            headerText.classList.replace('text-pink-600', 'text-blue-600');
+            catImg.classList.replace('border-pink-200', 'border-blue-100');
+            catChat.classList.replace('border-pink-300', 'border-blue-200');
+            catChat.classList.replace('text-pink-600', 'text-blue-600');
+
+            cards.forEach(card => {
+                card.classList.replace('bg-pink-50/50', 'bg-blue-50/50');
+                card.classList.replace('border-pink-100', 'border-blue-100');
+            });
+            labels.forEach(label => label.classList.replace('text-pink-500', 'text-blue-500'));
+            catChat.innerText = "Meowww! 🐾";
+        });
+
+        let catClickCount = 0;
+        catContainer.addEventListener('click', () => {
+            catClickCount++;
+            catImg.style.transform = `rotate(${catClickCount * 360}deg) scale(1.1)`;
+            if(catClickCount % 3 === 0) {
+                catChat.innerText = "Kicauu! 😵‍💫";
+            } else {
+                catChat.innerText = "Kicaumaniaa! 🐯";
+            }
+        });
+
+        const jokes = ["Nama asli kok, suer! ✌️", "Nim kebanggan! 💸", "Kapan lulus? pen cepet kerja! 🏃‍♂️💨"];
+        const originalTexts = ["Moch. Abdi Hafidz fadilah", "2230511051", "Teknik Informatika"];
+
+        cards.forEach((card, index) => {
+            let isJoking = false;
+            card.addEventListener('click', () => {
+                if (isJoking) return; 
+                isJoking = true;
+                const valueEl = values[index];
+                
+                valueEl.innerText = jokes[index];
+                valueEl.classList.add('text-pink-500'); 
+                card.style.transform = 'translateY(-2px)';
+
+                setTimeout(() => {
+                    valueEl.innerText = originalTexts[index];
+                    valueEl.classList.remove('text-pink-500');
+                    card.style.transform = 'translateY(0)';
+                    isJoking = false;
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>
